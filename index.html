@@ -2514,7 +2514,7 @@ async function playNextVerse() {
         wrap.querySelectorAll('.mushaf-word.active-ayah').forEach(el => el.classList.remove('active-ayah'));
         verse.elements.forEach(el => el.classList.add('active-ayah'));
         drawAyahHighlight(wrap);
-        verse.elements[0]?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if(verse.elements[0]) window.scrollWordIntoReader(verse.elements[0]);
     }
 
     // Keep the translation/tafsir panel in sync with the verse being recited.
@@ -2730,6 +2730,34 @@ window.addEventListener('resize', ()=>{
     if(wrap){ drawAyahHighlight(wrap); drawAyahHover(wrap); }
   }, 120);
 });
+
+// Scroll a word to the middle of the reader WITHOUT scrolling anything else.
+// element.scrollIntoView() scrolls every scrollable ancestor, including the
+// full-screen reading overlay and the page behind it. On iPhone that shoved the
+// whole reader upward, leaving an empty cream band under the text in landscape.
+// Only the Quran panel itself should scroll.
+window.scrollWordIntoReader=function(el){
+  const sc=document.getElementById('pageModalBody');
+  if(!el||!sc){ try{ el&&el.scrollIntoView({behavior:'smooth',block:'center'}); }catch(e){} return; }
+  const er=el.getBoundingClientRect(), sr=sc.getBoundingClientRect();
+  const top=Math.max(0, sc.scrollTop + (er.top-sr.top) - sc.clientHeight/2 + er.height/2);
+  try{ sc.scrollTo({top:top,behavior:'smooth'}); }catch(e){ sc.scrollTop=top; }
+};
+// Safety net: the overlay and its box are never meant to scroll. If anything
+// (a browser scroll-into-view, iOS rubber-banding) moves them, put them back.
+(function(){
+  const ov=document.getElementById('pageContentModal');
+  if(!ov) return;
+  function lock(){
+    if(!ov.classList.contains('open')) return;
+    if(ov.scrollTop||ov.scrollLeft){ ov.scrollTop=0; ov.scrollLeft=0; }
+    const bx=ov.querySelector('.page-modal-box');
+    if(bx&&(bx.scrollTop||bx.scrollLeft)){ bx.scrollTop=0; bx.scrollLeft=0; }
+    if(window.scrollY||window.scrollX){ try{ window.scrollTo(0,0); }catch(e){} }
+  }
+  ov.addEventListener('scroll', lock, true);
+  window.addEventListener('scroll', lock, {passive:true});
+})();
 
 // Keep the green strips glued to the words whenever the real layout changes.
 // The strips are absolutely positioned from word offsets, so if they are drawn
@@ -3007,7 +3035,7 @@ window.navigateModal = function(delta) {
 	if(_toSelect){
 		selectAyah(_toSelect, wrap, audioElem, false);
 		const _tEl=wrap.querySelector(`.mushaf-word[data-verse-key="${_toSelect}"]`);
-		if(_tEl) _tEl.scrollIntoView({behavior:'smooth',block:'center'});
+		if(_tEl) window.scrollWordIntoReader(_tEl);
 	}
 	_modalTargetVerse=null;
 	if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>drawAyahHighlight(wrap));
