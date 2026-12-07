@@ -5188,7 +5188,7 @@ body.dark .mushaf-splitter-grip{background:#60a5fa;opacity:.7;}
     var BASE  = _land ? ((pg === '1' || pg === '2') ? 70 : 64)
                       : ((pg === '1' || pg === '2') ? 23 : 20);
     var FLOOR = _land ? 20 : ((pg === '1' || pg === '2') ? 14 : 15);
-    if(!_mob){ var _mm=document.getElementById('pageContentModal'); BASE = (_mm && _mm.classList.contains('no-tafsir')) ? 36 : 30; FLOOR = 20; }   /* desktop: page is a fixed-width column (see CSS), text sized to fill it, never oversized */
+    if(!_mob){ var _mm=document.getElementById('pageContentModal'); BASE = (_mm && _mm.classList.contains('no-tafsir')) ? 38 : 34; FLOOR = 18; }   /* desktop: page is a fixed-width column (see CSS), text sized to fill it, never oversized */
     var i, w;
 
     /* Reset any sizing/squeeze left from a previous run. */
@@ -5235,6 +5235,10 @@ body.dark .mushaf-splitter-grip{background:#60a5fa;opacity:.7;}
       if(allowed < best) best = allowed;
     }
     var fs = Math.max(FLOOR, Math.min(BASE, Math.floor(best * 2) / 2));  /* 0.5px steps */
+    /* Desktop: use only ~80% of the largest size that fits. The page keeps its
+       full width, the words get that much more room between them, and the rows
+       can be taller without the page growing unreasonably. */
+    if(!_mob) fs = Math.max(FLOOR, Math.floor(fs * 0.8 * 2) / 2);
     wrap.style.setProperty('--mushaf-fs', fs + 'px');
 
     /* PASS 2 -- safety net. If a line still overflows at the floor, squeeze it
@@ -6485,15 +6489,15 @@ body.dark .mushaf-splitter-grip{background:#60a5fa;opacity:.7;}
   #tafsirHideBtn:hover{background:#f5ecda;}
   #pageContentModal.no-tafsir .tafsir-panel{display:none !important;}
   #pageContentModal.no-tafsir .page-modal-body{flex:1 1 100% !important;border-left:0 !important;}
-  #pageContentModal.no-tafsir .mushaf-page-wrap[data-fit="desk"]{max-width:820px !important;}
+  #pageContentModal.no-tafsir .mushaf-page-wrap[data-fit="desk"]{max-width:1100px !important;}
   #pageContentModal.no-tafsir #tafsirShowTab{display:flex;position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:1100;
     flex-direction:column;align-items:center;gap:6px;padding:14px 7px;border:1px solid #cdb985;border-left:0;
     border-radius:0 12px 12px 0;background:#1f4f7b;color:#fff;font:600 12px/1.2 inherit;cursor:pointer;
     box-shadow:0 2px 8px rgba(0,0,0,.3);writing-mode:vertical-rl;}
 }
 @media (max-width:1100px) and (orientation:landscape){ #tafsirHideBtn,#tafsirShowTab{display:none !important;} }
-.mushaf-page-wrap[data-fit="desk"]{max-width:660px !important;margin-left:auto !important;margin-right:auto !important;}
-.mushaf-page-wrap[data-fit="desk"] .mushaf-word{font-size:var(--mushaf-fs,22px) !important;line-height:1.45 !important;}
+.mushaf-page-wrap[data-fit="desk"]{max-width:none !important;margin-left:auto !important;margin-right:auto !important;}
+.mushaf-page-wrap[data-fit="desk"] .mushaf-word{font-size:var(--mushaf-fs,22px) !important;line-height:1.9 !important;}
 .mushaf-page-wrap[data-fit="desk"] .mushaf-line{min-height:0 !important;padding-top:2px !important;padding-bottom:2px !important;}
 #pageContentModal.open{height:100vh;height:100dvh;}
 body.reading-open .main > :not(.modal-overlay):not(.side-panel-overlay),
