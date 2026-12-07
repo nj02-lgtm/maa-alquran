@@ -2759,6 +2759,33 @@ window.scrollWordIntoReader=function(el){
   window.addEventListener('scroll', lock, {passive:true});
 })();
 
+// Translation column: let the person hide it so the page takes the full width.
+(function(){
+  const modal=document.getElementById('pageContentModal');
+  const panel=document.getElementById('tafsirPanel');
+  if(!modal||!panel) return;
+  const hideBtn=document.createElement('button');
+  hideBtn.id='tafsirHideBtn'; hideBtn.type='button';
+  hideBtn.innerHTML='<span aria-hidden="true">◧</span> إخفاء التفسير / Hide translation';
+  hideBtn.title='إخفاء التفسير لعرض الصفحة كاملة / Hide translation for a full-width page';
+  panel.appendChild(hideBtn);
+  const showTab=document.createElement('button');
+  showTab.id='tafsirShowTab'; showTab.type='button';
+  showTab.innerHTML='<span aria-hidden="true">◨</span><span>التفسير / Translation</span>';
+  showTab.title='إظهار التفسير / Show translation';
+  modal.appendChild(showTab);
+  function apply(hidden,save){
+    modal.classList.toggle('no-tafsir',!!hidden);
+    if(save){ try{ localStorage.setItem('maa_hide_tafsir',hidden?'1':'0'); }catch(e){} }
+    /* re-fit the text to the new page width, then redraw the green strips */
+    setTimeout(()=>{ try{ if(window.fitMushafSettled) window.fitMushafSettled(); }catch(e){} },30);
+    setTimeout(()=>{ try{ if(window.redrawAyahStrips) window.redrawAyahStrips(0); }catch(e){} },300);
+  }
+  hideBtn.addEventListener('click',()=>apply(true,true));
+  showTab.addEventListener('click',()=>apply(false,true));
+  try{ if(localStorage.getItem('maa_hide_tafsir')==='1') modal.classList.add('no-tafsir'); }catch(e){}
+})();
+
 // Keep the green strips glued to the words whenever the real layout changes.
 // The strips are absolutely positioned from word offsets, so if they are drawn
 // a moment before the final layout (rotation to landscape on iPhone, the
@@ -5161,7 +5188,7 @@ body.dark .mushaf-splitter-grip{background:#60a5fa;opacity:.7;}
     var BASE  = _land ? ((pg === '1' || pg === '2') ? 70 : 64)
                       : ((pg === '1' || pg === '2') ? 23 : 20);
     var FLOOR = _land ? 20 : ((pg === '1' || pg === '2') ? 14 : 15);
-    if(!_mob){ BASE = 40; FLOOR = 20; }   /* desktop: grow to the width, capped so huge monitors stay readable */
+    if(!_mob){ var _mm=document.getElementById('pageContentModal'); BASE = (_mm && _mm.classList.contains('no-tafsir')) ? 36 : 30; FLOOR = 20; }   /* desktop: page is a fixed-width column (see CSS), text sized to fill it, never oversized */
     var i, w;
 
     /* Reset any sizing/squeeze left from a previous run. */
@@ -6448,6 +6475,24 @@ body.dark .mushaf-splitter-grip{background:#60a5fa;opacity:.7;}
 /* Desktop / laptop reading: font size comes from the fit (--mushaf-fs) and rows
    are only as tall as their text, so words sit close together and rows are not
    padded out to the old 46px minimum. */
+/* Hide / show the translation column on laptops so the Quran page can take the
+   whole width. Desktop only: phones already have their own layouts. */
+#tafsirHideBtn,#tafsirShowTab{display:none;}
+@media (min-width:701px){
+  #tafsirHideBtn{display:flex;position:absolute;top:12px;left:64px;z-index:5;align-items:center;gap:6px;
+    padding:6px 12px;border:1px solid #cdb985;border-radius:18px;background:#fff8e6;color:#1f4f7b;
+    font:600 12px/1 inherit;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.15);}
+  #tafsirHideBtn:hover{background:#f5ecda;}
+  #pageContentModal.no-tafsir .tafsir-panel{display:none !important;}
+  #pageContentModal.no-tafsir .page-modal-body{flex:1 1 100% !important;border-left:0 !important;}
+  #pageContentModal.no-tafsir .mushaf-page-wrap[data-fit="desk"]{max-width:820px !important;}
+  #pageContentModal.no-tafsir #tafsirShowTab{display:flex;position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:1100;
+    flex-direction:column;align-items:center;gap:6px;padding:14px 7px;border:1px solid #cdb985;border-left:0;
+    border-radius:0 12px 12px 0;background:#1f4f7b;color:#fff;font:600 12px/1.2 inherit;cursor:pointer;
+    box-shadow:0 2px 8px rgba(0,0,0,.3);writing-mode:vertical-rl;}
+}
+@media (max-width:1100px) and (orientation:landscape){ #tafsirHideBtn,#tafsirShowTab{display:none !important;} }
+.mushaf-page-wrap[data-fit="desk"]{max-width:660px !important;margin-left:auto !important;margin-right:auto !important;}
 .mushaf-page-wrap[data-fit="desk"] .mushaf-word{font-size:var(--mushaf-fs,22px) !important;line-height:1.45 !important;}
 .mushaf-page-wrap[data-fit="desk"] .mushaf-line{min-height:0 !important;padding-top:2px !important;padding-bottom:2px !important;}
 #pageContentModal.open{height:100vh;height:100dvh;}
