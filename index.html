@@ -5133,9 +5133,14 @@ body.dark .mushaf-splitter-grip{background:#60a5fa;opacity:.7;}
 
   /* ── Mushaf auto-fit: shrink word size until every line fits on one row ── */
   function fitMushaf(){
-    if(!MOBILE()) return;
+    var _mob = MOBILE();
     var wrap = document.querySelector('#pageModalBody .mushaf-page-wrap');
     if(!wrap) return;
+    /* Laptop / desktop: the same fit, so the text grows to fill the page width
+       instead of staying at the 22px default with wide gaps between words and
+       tall empty rows. Phones keep their own CSS; this flag only switches on
+       the desktop rules below. */
+    if(_mob){ wrap.removeAttribute('data-fit'); } else { wrap.setAttribute('data-fit','desk'); }
     var pg = wrap.getAttribute('data-page');
     var lines = wrap.querySelectorAll('.mushaf-line');
     if(!lines.length) return;
@@ -5156,6 +5161,7 @@ body.dark .mushaf-splitter-grip{background:#60a5fa;opacity:.7;}
     var BASE  = _land ? ((pg === '1' || pg === '2') ? 70 : 64)
                       : ((pg === '1' || pg === '2') ? 23 : 20);
     var FLOOR = _land ? 20 : ((pg === '1' || pg === '2') ? 14 : 15);
+    if(!_mob){ BASE = 40; FLOOR = 20; }   /* desktop: grow to the width, capped so huge monitors stay readable */
     var i, w;
 
     /* Reset any sizing/squeeze left from a previous run. */
@@ -6439,6 +6445,11 @@ body.dark .mushaf-splitter-grip{background:#60a5fa;opacity:.7;}
    iPhone in landscape is wider than that. */
 /* The reading overlay must always span the full *visible* height (dvh), not
    just 100vh/inset:0, so a rotation can't leave it shorter than the screen. */
+/* Desktop / laptop reading: font size comes from the fit (--mushaf-fs) and rows
+   are only as tall as their text, so words sit close together and rows are not
+   padded out to the old 46px minimum. */
+.mushaf-page-wrap[data-fit="desk"] .mushaf-word{font-size:var(--mushaf-fs,22px) !important;line-height:1.45 !important;}
+.mushaf-page-wrap[data-fit="desk"] .mushaf-line{min-height:0 !important;padding-top:2px !important;padding-bottom:2px !important;}
 #pageContentModal.open{height:100vh;height:100dvh;}
 body.reading-open .main > :not(.modal-overlay):not(.side-panel-overlay),
 body.reading-open .sidebar{visibility:hidden !important;}
