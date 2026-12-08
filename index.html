@@ -2759,6 +2759,33 @@ window.scrollWordIntoReader=function(el){
   window.addEventListener('scroll', lock, {passive:true});
 })();
 
+// Translation column: let the person hide it so the page takes the full width.
+(function(){
+  const modal=document.getElementById('pageContentModal');
+  const panel=document.getElementById('tafsirPanel');
+  if(!modal||!panel) return;
+  const hideBtn=document.createElement('button');
+  hideBtn.id='tafsirHideBtn'; hideBtn.type='button';
+  hideBtn.innerHTML='<span aria-hidden="true">◧</span> إخفاء التفسير / Hide translation';
+  hideBtn.title='إخفاء التفسير لعرض الصفحة كاملة / Hide translation for a full-width page';
+  panel.appendChild(hideBtn);
+  const showTab=document.createElement('button');
+  showTab.id='tafsirShowTab'; showTab.type='button';
+  showTab.innerHTML='<span aria-hidden="true">◨</span><span>التفسير / Translation</span>';
+  showTab.title='إظهار التفسير / Show translation';
+  modal.appendChild(showTab);
+  function apply(hidden,save){
+    modal.classList.toggle('no-tafsir',!!hidden);
+    if(save){ try{ localStorage.setItem('maa_hide_tafsir',hidden?'1':'0'); }catch(e){} }
+    /* re-fit the text to the new page width, then redraw the green strips */
+    setTimeout(()=>{ try{ if(window.fitMushafSettled) window.fitMushafSettled(); }catch(e){} },30);
+    setTimeout(()=>{ try{ if(window.redrawAyahStrips) window.redrawAyahStrips(0); }catch(e){} },300);
+  }
+  hideBtn.addEventListener('click',()=>apply(true,true));
+  showTab.addEventListener('click',()=>apply(false,true));
+  try{ if(localStorage.getItem('maa_hide_tafsir')==='1') modal.classList.add('no-tafsir'); }catch(e){}
+})();
+
 // Keep the green strips glued to the words whenever the real layout changes.
 // The strips are absolutely positioned from word offsets, so if they are drawn
 // a moment before the final layout (rotation to landscape on iPhone, the
@@ -5141,6 +5168,8 @@ body.dark .mushaf-splitter-grip{background:#60a5fa;opacity:.7;}
        tall empty rows. Phones keep their own CSS; this flag only switches on
        the desktop rules below. */
     if(_mob){ wrap.removeAttribute('data-fit'); } else { wrap.setAttribute('data-fit','desk'); }
+    /* Stretch rows to fill the window only on full 15-line pages (not the short first pages). */
+    wrap.setAttribute('data-fill', (!_mob && wrap.querySelectorAll('.mushaf-line').length >= 13) ? '1' : '0');
     var pg = wrap.getAttribute('data-page');
     var lines = wrap.querySelectorAll('.mushaf-line');
     if(!lines.length) return;
@@ -5161,7 +5190,7 @@ body.dark .mushaf-splitter-grip{background:#60a5fa;opacity:.7;}
     var BASE  = _land ? ((pg === '1' || pg === '2') ? 70 : 64)
                       : ((pg === '1' || pg === '2') ? 23 : 20);
     var FLOOR = _land ? 20 : ((pg === '1' || pg === '2') ? 14 : 15);
-    if(!_mob){ BASE = 40; FLOOR = 20; }   /* desktop: grow to the width, capped so huge monitors stay readable */
+    if(!_mob){ var _mm=document.getElementById('pageContentModal'); BASE = (_mm && _mm.classList.contains('no-tafsir')) ? 38 : 34; FLOOR = 18; }   /* desktop: page is a fixed-width column (see CSS), text sized to fill it, never oversized */
     var i, w;
 
     /* Reset any sizing/squeeze left from a previous run. */
@@ -5208,6 +5237,10 @@ body.dark .mushaf-splitter-grip{background:#60a5fa;opacity:.7;}
       if(allowed < best) best = allowed;
     }
     var fs = Math.max(FLOOR, Math.min(BASE, Math.floor(best * 2) / 2));  /* 0.5px steps */
+    /* Desktop: use only ~80% of the largest size that fits. The page keeps its
+       full width, the words get that much more room between them, and the rows
+       can be taller without the page growing unreasonably. */
+    if(!_mob) fs = Math.max(FLOOR, Math.floor(fs * 0.8 * 2) / 2);
     wrap.style.setProperty('--mushaf-fs', fs + 'px');
 
     /* PASS 2 -- safety net. If a line still overflows at the floor, squeeze it
@@ -6448,7 +6481,33 @@ body.dark .mushaf-splitter-grip{background:#60a5fa;opacity:.7;}
 /* Desktop / laptop reading: font size comes from the fit (--mushaf-fs) and rows
    are only as tall as their text, so words sit close together and rows are not
    padded out to the old 46px minimum. */
-.mushaf-page-wrap[data-fit="desk"] .mushaf-word{font-size:var(--mushaf-fs,22px) !important;line-height:1.45 !important;}
+/* Hide / show the translation column on laptops so the Quran page can take the
+   whole width. Desktop only: phones already have their own layouts. */
+#tafsirHideBtn,#tafsirShowTab{display:none;}
+@media (min-width:701px){
+  #tafsirHideBtn{display:flex;position:absolute;top:12px;left:64px;z-index:5;align-items:center;gap:6px;
+    padding:6px 12px;border:1px solid #cdb985;border-radius:18px;background:#fff8e6;color:#1f4f7b;
+    font:600 12px/1 inherit;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.15);}
+  #tafsirHideBtn:hover{background:#f5ecda;}
+  #pageContentModal.no-tafsir .tafsir-panel{display:none !important;}
+  #pageContentModal.no-tafsir .page-modal-body{flex:1 1 100% !important;border-left:0 !important;}
+  #pageContentModal.no-tafsir .mushaf-page-wrap[data-fit="desk"]{max-width:1100px !important;}
+  #pageContentModal.no-tafsir #tafsirShowTab{display:flex;position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:1100;
+    flex-direction:column;align-items:center;gap:6px;padding:14px 7px;border:1px solid #cdb985;border-left:0;
+    border-radius:0 12px 12px 0;background:#1f4f7b;color:#fff;font:600 12px/1.2 inherit;cursor:pointer;
+    box-shadow:0 2px 8px rgba(0,0,0,.3);writing-mode:vertical-rl;}
+}
+@media (max-width:1100px) and (orientation:landscape){ #tafsirHideBtn,#tafsirShowTab{display:none !important;} }
+.mushaf-page-wrap[data-fit="desk"]{max-width:none !important;margin-left:auto !important;margin-right:auto !important;}
+/* Fill the column: slimmer ornamental border (it was taking ~50-60px on every
+   side), edge-to-edge lines, and when a page is shorter than the window the
+   rows stretch evenly so no blank band is left below the text. */
+#pageModalBody .mushaf-page-wrap[data-fit="desk"]{width:100% !important;min-height:100%;flex:0 0 auto !important;display:flex !important;flex-direction:column;}
+.mushaf-page-wrap[data-fit="desk"] .mushaf-border-frame{border-width:20px 24px !important;flex:1 0 auto;display:flex;flex-direction:column;box-sizing:border-box;width:100% !important;}
+.mushaf-page-wrap[data-fit="desk"] .mushaf-text-area{flex:1 0 auto;display:flex;flex-direction:column;padding:2px 4px !important;}
+.mushaf-page-wrap[data-fit="desk"] .mushaf-line{width:100% !important;flex:0 0 auto;}
+.mushaf-page-wrap[data-fit="desk"][data-fill="1"] .mushaf-line{flex:1 0 auto;}
+.mushaf-page-wrap[data-fit="desk"] .mushaf-word{font-size:var(--mushaf-fs,22px) !important;line-height:1.9 !important;}
 .mushaf-page-wrap[data-fit="desk"] .mushaf-line{min-height:0 !important;padding-top:2px !important;padding-bottom:2px !important;}
 #pageContentModal.open{height:100vh;height:100dvh;}
 body.reading-open .main > :not(.modal-overlay):not(.side-panel-overlay),
