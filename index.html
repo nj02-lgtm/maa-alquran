@@ -482,8 +482,8 @@ body.dark .goal-note{background:#1c2a38;border-color:#33485d;color:#aebfd0}
     body.dark .repeat-mode-bar{background:#163552;}
     .tafsir-placeholder{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:#a89070;font-size:13px;text-align:center;gap:10px;font-family:system-ui,sans-serif;}
     .tafsir-placeholder-icon{font-size:36px;opacity:.4;}
-    .tafsir-block{background:#ddeeff;border:1px solid #b0ccee;border-radius:6px;padding:12px 16px;line-height:2;color:#0a1a2a;font-family:'Scheherazade New','Amiri Quran',Georgia,serif;font-size:14.5px;direction:rtl;text-align:right;}
-    .tafsir-block .tafsir-source{display:block;font-size:11px;font-family:system-ui,sans-serif;color:#2a5080;font-weight:700;margin-bottom:6px;border-bottom:1px solid #b0ccee;padding-bottom:4px;}
+    .tafsir-block{background:#ddeeff;border:1px solid #b0ccee;border-radius:6px;padding:12px 16px;line-height:2;color:#0a1a2a;font-family:'Scheherazade New','Amiri Quran',Georgia,serif;font-size:17px;direction:rtl;text-align:right;}
+    .tafsir-block .tafsir-source{display:block;font-size:12px;font-family:system-ui,sans-serif;color:#2a5080;font-weight:700;margin-bottom:6px;border-bottom:1px solid #b0ccee;padding-bottom:4px;}
     .tafsir-loading{color:#7a6a4a;font-size:13px;font-family:system-ui,sans-serif;padding:20px 0;text-align:center;}
 
     /* ── Bottom audio bar (full width) ── */
@@ -5123,7 +5123,7 @@ document.getElementById('sClearBtn').addEventListener('click',()=>{
   #pageContentModal.focus-mode .focus-restore-btn{display:flex;}
 
   #tafsirPanel{flex:1 1 auto;min-height:0 !important;}
-  .tafsir-block{font-size:15px;}
+  .tafsir-block{font-size:16.5px;}
 
   /* ── Ruler ── */
   .mushaf-splitter{
@@ -6502,7 +6502,7 @@ body.dark .mushaf-splitter-grip{background:#60a5fa;opacity:.7;}
 /* Fill the column: slimmer ornamental border (it was taking ~50-60px on every
    side), edge-to-edge lines, and when a page is shorter than the window the
    rows stretch evenly so no blank band is left below the text. */
-#pageModalBody .mushaf-page-wrap[data-fit="desk"]{width:100% !important;min-height:100%;flex:0 0 auto !important;display:flex !important;flex-direction:column;}
+#pageModalBody .mushaf-page-wrap[data-fit="desk"]{width:calc(100% - 22px) !important;min-height:100%;flex:0 0 auto !important;display:flex !important;flex-direction:column;}
 .mushaf-page-wrap[data-fit="desk"] .mushaf-border-frame{border-width:20px 24px !important;flex:1 0 auto;display:flex;flex-direction:column;box-sizing:border-box;width:100% !important;}
 .mushaf-page-wrap[data-fit="desk"] .mushaf-text-area{flex:1 0 auto;display:flex;flex-direction:column;padding:2px 4px !important;}
 .mushaf-page-wrap[data-fit="desk"] .mushaf-line{width:100% !important;flex:0 0 auto;}
